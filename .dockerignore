@@ -1,0 +1,8 @@
+node_modules
+.git
+todo-quadrant.tar.gz
+*.db-shm
+*.db-wal
+Dockerfile
+docker-compose.yml
+.dockerignore

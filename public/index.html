@@ -503,6 +503,163 @@ body {
 }
 .toast.hidden { display: none; }
 
+/* === 时间维度视图 === */
+.timeline-view {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.timeline-group {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  padding: 14px;
+  box-shadow: var(--shadow);
+  border-left: 3px solid var(--primary);
+}
+.timeline-group.overdue { border-left-color: #ef4444; }
+.timeline-group.today { border-left-color: #f97316; }
+.timeline-group.soon { border-left-color: #eab308; }
+.timeline-group.later { border-left-color: #22c55e; }
+.timeline-group.no-date { border-left-color: #94a3b8; }
+.timeline-group .t-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.timeline-group .t-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+.timeline-group .t-count {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.timeline-group .t-tasks {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* === 备注弹窗 === */
+.remark-textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-family: inherit;
+  resize: vertical;
+  outline: none;
+  transition: border-color var(--transition);
+}
+.remark-textarea:focus { border-color: var(--primary); }
+.remark-counter {
+  font-size: 12px;
+  color: var(--text-secondary);
+  text-align: right;
+  margin-top: 4px;
+}
+.remark-counter.over-limit { color: #ef4444; }
+
+/* === 备注标识 === */
+.task-remark-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+  background: #ede9fe;
+  color: #7c3aed;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.task-remark-badge:hover { background: #ddd6fe; }
+
+/* === 搜索栏 === */
+.search-section {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+  display: none;
+}
+.search-section.show { display: block; }
+.search-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.search-row input {
+  flex: 1;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color var(--transition);
+}
+.search-row input:focus { border-color: var(--primary); }
+.search-result-info {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 8px;
+}
+.search-results-list {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 500px;
+  overflow-y: auto;
+}
+
+/* === 项目配置列表 === */
+.project-config-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 8px;
+  background: #f8fafc;
+  border-radius: 6px;
+}
+.project-config-row .pc-key {
+  width: 100px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  padding: 6px 8px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-family: monospace;
+}
+.project-config-row .pc-name {
+  flex: 1;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+}
+.project-config-row .pc-name:focus { border-color: var(--primary); }
+.project-config-row .pc-color {
+  width: 36px;
+  height: 30px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+  background: #fff;
+}
+
 /* === OCR 区域 === */
 .ocr-zone {
   border: 2px dashed var(--border);
@@ -521,6 +678,60 @@ body {
 .ocr-placeholder { font-size: 13px; color: var(--text-secondary); }
 .ocr-loading { font-size: 13px; color: var(--primary); padding: 16px; }
 .ocr-hint { font-style: italic; }
+
+/* === 导出弹窗 === */
+.export-modal .export-options {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.export-option {
+  flex: 1;
+  padding: 14px 10px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  text-align: center;
+  cursor: pointer;
+  transition: all var(--transition);
+  background: #fff;
+}
+.export-option:hover { border-color: var(--primary); background: #f8f8ff; }
+.export-option.selected { border-color: var(--primary); background: #eef2ff; }
+.export-option .eo-icon { font-size: 24px; margin-bottom: 4px; }
+.export-option .eo-label { font-size: 13px; font-weight: 600; }
+.export-option .eo-desc { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+.export-status-group {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.export-status-btn {
+  flex: 1;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  font-size: 13px;
+  cursor: pointer;
+  text-align: center;
+  transition: all var(--transition);
+}
+.export-status-btn:hover { border-color: var(--primary); }
+.export-status-btn.selected { border-color: var(--primary); background: #eef2ff; font-weight: 600; }
+.export-preview {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  max-height: 120px;
+  overflow-y: auto;
+  margin-bottom: 12px;
+  font-family: monospace;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
 
 /* === 规则配置 === */
 .rules-tab-btn.active { background: var(--primary); color: #fff; }
@@ -541,7 +752,9 @@ body {
   <div class="topbar">
     <h1>📋 待办四象限 <span class="badge" id="pendingBadge">0</span></h1>
     <div class="topbar-actions">
+      <button class="btn" onclick="toggleSearch()">🔍 搜索</button>
       <button class="btn btn-primary" onclick="showImport()">📥 导入</button>
+      <button class="btn" onclick="showExport()">📤 导出</button>
       <button class="btn" onclick="doReclassify()">🔄 重新归类</button>
       <button class="btn" onclick="showRules()">⚙️ 规则配置</button>
     </div>
@@ -557,6 +770,16 @@ body {
       <button class="btn btn-primary" onclick="addTasks()">➕ 添加</button>
     </div>
     <div class="input-hint" id="inputHint" style="margin-top:8px;font-size:12px;color:var(--text-secondary);"></div>
+  </div>
+
+  <!-- 搜索栏 -->
+  <div class="search-section" id="searchSection">
+    <div class="search-row">
+      <input type="text" id="searchInput" placeholder="搜索待办内容、备注、项目名称..." oninput="doSearch()" />
+      <button class="btn" onclick="closeSearch()">✕ 关闭</button>
+    </div>
+    <div class="search-result-info" id="searchResultInfo"></div>
+    <div class="search-results-list" id="searchResultsList"></div>
   </div>
 
   <!-- 逾期横幅 -->
@@ -575,6 +798,7 @@ body {
   <div class="tabs">
     <button class="tab-btn active" data-view="quadrant" onclick="switchView('quadrant')">🔲 四象限</button>
     <button class="tab-btn" data-view="project" onclick="switchView('project')">📁 按项目</button>
+    <button class="tab-btn" data-view="timeline" onclick="switchView('timeline')">⏰ 时间维度</button>
   </div>
 
   <!-- 四象限视图 -->
@@ -582,6 +806,9 @@ body {
 
   <!-- 项目视图 -->
   <div class="project-grid" id="projectView" style="display:none;"></div>
+
+  <!-- 时间维度视图 -->
+  <div class="timeline-view" id="timelineView" style="display:none;"></div>
 
   <!-- 已完成区 -->
   <div class="completed-section collapsed" id="completedSection">
@@ -620,6 +847,22 @@ body {
   </div>
 </div>
 
+<!-- 备注弹窗 -->
+<div class="modal-overlay hidden" id="remarkModal">
+  <div class="modal">
+    <h3>📝 备注</h3>
+    <div class="field">
+      <label>备注内容（最多500字）</label>
+      <textarea class="remark-textarea" id="remarkContent" maxlength="500" placeholder="输入备注内容..." oninput="updateRemarkCounter()"></textarea>
+      <div class="remark-counter" id="remarkCounter">0 / 500</div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeRemark()">取消</button>
+      <button class="btn btn-primary" onclick="saveRemark()">💾 保存</button>
+    </div>
+  </div>
+</div>
+
 <!-- 导入弹窗 -->
 <div class="modal-overlay hidden" id="importModal">
   <div class="modal" style="max-width:580px;">
@@ -650,15 +893,64 @@ body {
 </div>
 
 <!-- 规则配置弹窗 -->
+<!-- 导出弹窗 -->
+<div class="modal-overlay hidden" id="exportModal">
+  <div class="modal export-modal" style="max-width:520px;">
+    <h3>📤 导出待办</h3>
+    <div class="field">
+      <label>选择格式</label>
+      <div class="export-options" id="exportFormatOptions">
+        <div class="export-option selected" data-format="csv" onclick="selectExportFormat('csv')">
+          <div class="eo-icon">📊</div>
+          <div class="eo-label">CSV</div>
+          <div class="eo-desc">Excel 兼容</div>
+        </div>
+        <div class="export-option" data-format="json" onclick="selectExportFormat('json')">
+          <div class="eo-icon">{ }</div>
+          <div class="eo-label">JSON</div>
+          <div class="eo-desc">程序处理</div>
+        </div>
+        <div class="export-option" data-format="markdown" onclick="selectExportFormat('markdown')">
+          <div class="eo-icon">📝</div>
+          <div class="eo-label">Markdown</div>
+          <div class="eo-desc">文档阅读</div>
+        </div>
+      </div>
+    </div>
+    <div class="field">
+      <label>导出范围</label>
+      <div class="export-status-group">
+        <button class="export-status-btn selected" data-status="all" onclick="selectExportStatus('all')">📋 全部</button>
+        <button class="export-status-btn" data-status="pending" onclick="selectExportStatus('pending')">📌 仅未完成</button>
+        <button class="export-status-btn" data-status="done" onclick="selectExportStatus('done')">✅ 仅已完成</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>预览</label>
+      <div class="export-preview" id="exportPreview">点击上方选项后，将显示预览...</div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeExport()">取消</button>
+      <button class="btn btn-primary" onclick="doExport()">📥 下载导出文件</button>
+    </div>
+  </div>
+</div>
+
+<!-- 规则配置弹窗 -->
 <div class="modal-overlay hidden" id="rulesModal">
   <div class="modal" style="max-width:650px;max-height:80vh;overflow-y:auto;">
-    <h3>⚙️ 关键词规则配置</h3>
-    <p style="font-size:13px;color:var(--text-secondary);margin-bottom:16px;">配置项目和象限的关键词匹配规则，修改后即时生效</p>
+    <h3>⚙️ 配置中心</h3>
+    <p style="font-size:13px;color:var(--text-secondary);margin-bottom:16px;">配置项目、关键词规则和象限规则，修改后即时生效</p>
     <div class="rules-tabs" style="display:flex;gap:2px;margin-bottom:16px;background:#f1f5f9;border-radius:6px;padding:3px;">
-      <button class="rules-tab-btn active" onclick="switchRulesTab('project')" style="flex:1;padding:8px;border:none;background:transparent;border-radius:4px;font-size:13px;cursor:pointer;">📁 项目规则</button>
+      <button class="rules-tab-btn active" onclick="switchRulesTab('projects')" style="flex:1;padding:8px;border:none;background:transparent;border-radius:4px;font-size:13px;cursor:pointer;">📂 项目配置</button>
+      <button class="rules-tab-btn" onclick="switchRulesTab('project')" style="flex:1;padding:8px;border:none;background:transparent;border-radius:4px;font-size:13px;cursor:pointer;">📁 项目规则</button>
       <button class="rules-tab-btn" onclick="switchRulesTab('quadrant')" style="flex:1;padding:8px;border:none;background:transparent;border-radius:4px;font-size:13px;cursor:pointer;">🎯 象限规则</button>
     </div>
-    <div id="rulesProjectTab">
+    <div id="rulesProjectsTab">
+      <div id="projectsConfigList"></div>
+      <button class="btn" onclick="addProjectConfig()" style="margin-top:8px;">➕ 添加项目</button>
+    </div>
+    <div id="rulesProjectTab" style="display:none;">
       <div id="projectRulesList"></div>
       <button class="btn" onclick="addProjectRule()" style="margin-top:8px;">➕ 添加项目规则</button>
     </div>
@@ -722,6 +1014,7 @@ function render() {
   updateProgress();
   renderQuadrantView();
   renderProjectView();
+  renderTimelineView();
   renderCompleted();
   // 根据当前视图切换
   switchView(currentView, true);
@@ -816,6 +1109,66 @@ function renderProjectView() {
   grid.innerHTML = html;
 }
 
+// === 时间维度视图 ===
+function renderTimelineView() {
+  const container = document.getElementById('timelineView');
+  const pendingTasks = tasks.filter(t => !t.done);
+
+  const today = new Date().toISOString().slice(0, 10);
+  const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+  const weekLater = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
+
+  // 按预计完成时间升序排列
+  const sorted = [...pendingTasks].sort((a, b) => {
+    if (!a.due_date && !b.due_date) return 0;
+    if (!a.due_date) return 1;
+    if (!b.due_date) return -1;
+    return a.due_date.localeCompare(b.due_date);
+  });
+
+  // 分组
+  const groups = {
+    overdue: { label: '🔴 已逾期', tasks: [], cls: 'overdue' },
+    today:   { label: '🟠 今天到期', tasks: [], cls: 'today' },
+    soon:   { label: '🟡 近7天到期', tasks: [], cls: 'soon' },
+    later:  { label: '🟢 7天后到期', tasks: [], cls: 'later' },
+    noDate: { label: '⚪ 未设截止日期', tasks: [], cls: 'no-date' },
+  };
+
+  for (const t of sorted) {
+    if (!t.due_date) {
+      groups.noDate.tasks.push(t);
+    } else if (t.due_date < today) {
+      groups.overdue.tasks.push(t);
+    } else if (t.due_date === today) {
+      groups.today.tasks.push(t);
+    } else if (t.due_date <= weekLater) {
+      groups.soon.tasks.push(t);
+    } else {
+      groups.later.tasks.push(t);
+    }
+  }
+
+  let html = '';
+  for (const [key, group] of Object.entries(groups)) {
+    if (group.tasks.length === 0) continue;
+    html += `<div class="timeline-group ${group.cls}">
+      <div class="t-header">
+        <span class="t-title">${group.label}</span>
+        <span class="t-count">${group.tasks.length}条待办</span>
+      </div>
+      <div class="t-tasks">
+        ${group.tasks.map(t => renderTaskCard(t)).join('')}
+      </div>
+    </div>`;
+  }
+
+  if (!html) {
+    html = '<div style="text-align:center;color:#94a3b8;padding:40px;">暂无待办 ✨</div>';
+  }
+  container.innerHTML = html;
+}
+
 // === 已完成区 ===
 function renderCompleted() {
   const doneTasks = tasks.filter(t => t.done);
@@ -848,6 +1201,12 @@ function renderTaskCard(t) {
     dateTag = `<span class="tag-date ${cls}">📅 ${t.due_date}</span>`;
   }
 
+  // 备注标识
+  let remarkTag = '';
+  if (t.remark && t.remark.trim()) {
+    remarkTag = `<span class="task-remark-badge" onclick="openRemark(${t.id})" title="${escHtml(t.remark)}">📝 备注</span>`;
+  }
+
   const doneClass = t.done ? ' done' : '';
   return `<div class="task-item${doneClass}" data-id="${t.id}">
     <div class="task-checkbox" onclick="toggleDone(${t.id})"></div>
@@ -855,8 +1214,10 @@ function renderTaskCard(t) {
     <span class="tag" style="background:${pInfo.color}">${pInfo.name}</span>
     ${t.done ? '' : `<span class="tag" style="background:${qInfo.color}">${qInfo.emoji} ${qInfo.name}</span>`}
     ${dateTag}
+    ${remarkTag}
     <div class="task-actions">
       <button class="btn-icon" onclick="openEdit(${t.id})" title="编辑">✎</button>
+      <button class="btn-icon" onclick="openRemark(${t.id})" title="备注">📝</button>
       <button class="btn-icon delete" onclick="deleteTask(${t.id})" title="删除">✕</button>
     </div>
   </div>`;
@@ -874,6 +1235,7 @@ function switchView(view, silent) {
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.view === view));
   document.getElementById('quadrantView').style.display = view === 'quadrant' ? '' : 'none';
   document.getElementById('projectView').style.display = view === 'project' ? '' : 'none';
+  document.getElementById('timelineView').style.display = view === 'timeline' ? '' : 'none';
 }
 
 // === 操作 ===
@@ -963,6 +1325,44 @@ async function saveEdit() {
   await loadTasks();
   render();
   showToast('已保存');
+}
+
+// === 备注弹窗 ===
+let remarkTaskId = null;
+
+function openRemark(id) {
+  remarkTaskId = id;
+  const t = tasks.find(t => t.id === id);
+  if (!t) return;
+  document.getElementById('remarkContent').value = t.remark || '';
+  updateRemarkCounter();
+  document.getElementById('remarkModal').classList.remove('hidden');
+}
+
+function closeRemark() {
+  remarkTaskId = null;
+  document.getElementById('remarkModal').classList.add('hidden');
+}
+
+function updateRemarkCounter() {
+  const len = document.getElementById('remarkContent').value.length;
+  const counter = document.getElementById('remarkCounter');
+  counter.textContent = `${len} / 500`;
+  counter.classList.toggle('over-limit', len > 500);
+}
+
+async function saveRemark() {
+  if (!remarkTaskId) return;
+  const remark = document.getElementById('remarkContent').value.slice(0, 500);
+  await fetch(`/api/tasks/${remarkTaskId}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ remark })
+  });
+  closeRemark();
+  await loadTasks();
+  render();
+  showToast('备注已保存');
 }
 
 // === 导入弹窗 ===
@@ -1162,10 +1562,98 @@ function loadScript(src) {
 }
 
 // === 规则配置 ===
+let editingProjects = null; // 项目配置编辑副本
+
+// === 导出 ===
+let exportFormat = 'csv';
+let exportStatus = 'all';
+
+function showExport() {
+  exportFormat = 'csv';
+  exportStatus = 'all';
+  document.getElementById('exportModal').classList.remove('hidden');
+  updateExportOptions();
+  updateExportPreview();
+}
+
+function closeExport() {
+  document.getElementById('exportModal').classList.add('hidden');
+}
+
+function selectExportFormat(fmt) {
+  exportFormat = fmt;
+  updateExportOptions();
+  updateExportPreview();
+}
+
+function selectExportStatus(st) {
+  exportStatus = st;
+  updateExportOptions();
+  updateExportPreview();
+}
+
+function updateExportOptions() {
+  document.querySelectorAll('#exportFormatOptions .export-option').forEach(el => {
+    el.classList.toggle('selected', el.dataset.format === exportFormat);
+  });
+  document.querySelectorAll('.export-status-btn').forEach(el => {
+    el.classList.toggle('selected', el.dataset.status === exportStatus);
+  });
+}
+
+function updateExportPreview() {
+  const preview = document.getElementById('exportPreview');
+  const pending = tasks.filter(t => !t.done).length;
+  const done = tasks.filter(t => t.done).length;
+  let total;
+  if (exportStatus === 'pending') total = pending;
+  else if (exportStatus === 'done') total = done;
+  else total = tasks.length;
+
+  const statusLabel = { all: '全部', pending: '未完成', done: '已完成' }[exportStatus];
+  const formatLabel = { csv: 'CSV (Excel兼容)', json: 'JSON', markdown: 'Markdown' }[exportFormat];
+
+  let sample = '';
+  if (exportFormat === 'csv') {
+    sample = `ID,内容,项目,象限,截止日期,备注,状态
+1,示例待办,kangyang,🔴 重要·紧急,2026-06-08,备注内容,进行中`;
+  } else if (exportFormat === 'json') {
+    sample = `[
+  {
+    "id": 1,
+    "content": "示例待办",
+    "project_name": "康养ERP切换",
+    "status": "进行中"
+  }
+]`;
+  } else {
+    sample = `## 📌 进行中
+
+### 🔴 重要·紧急
+- [ ] 示例待办  \`康养ERP切换\`  📅 2026-06-08`;
+  }
+
+  preview.textContent = `将导出 ${statusLabel} 待办共 ${total} 条，格式：${formatLabel}\n\n${sample}`;
+}
+
+function doExport() {
+  const url = `/api/export?format=${exportFormat}&status=${exportStatus}`;
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = '';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+
+  const statusLabel = { all: '全部', pending: '未完成', done: '已完成' }[exportStatus];
+  showToast(`正在导出${statusLabel}待办（${exportFormat.toUpperCase()}格式）`);
+  closeExport();
+}
+
 function showRules() {
+  editingProjects = JSON.parse(JSON.stringify(config.projects));
   document.getElementById('rulesModal').classList.remove('hidden');
-  switchRulesTab('project');
-  renderProjectRules();
+  switchRulesTab('projects');
 }
 
 function closeRules() {
@@ -1174,11 +1662,107 @@ function closeRules() {
 
 function switchRulesTab(tab) {
   rulesTab = tab;
-  document.querySelectorAll('.rules-tab-btn').forEach(b => b.classList.toggle('active', b.textContent.includes(tab === 'project' ? '项目' : '象限')));
+  const tabMap = { projects: '项目配置', project: '项目规则', quadrant: '象限规则' };
+  document.querySelectorAll('.rules-tab-btn').forEach(b => b.classList.toggle('active', b.textContent.includes(tabMap[tab])));
+  document.getElementById('rulesProjectsTab').style.display = tab === 'projects' ? '' : 'none';
   document.getElementById('rulesProjectTab').style.display = tab === 'project' ? '' : 'none';
   document.getElementById('rulesQuadrantTab').style.display = tab === 'quadrant' ? '' : 'none';
+  if (tab === 'projects') renderProjectsConfig();
   if (tab === 'project') renderProjectRules();
   if (tab === 'quadrant') renderQuadrantRules();
+}
+
+// === 项目配置 ===
+function renderProjectsConfig() {
+  const list = document.getElementById('projectsConfigList');
+  let html = '';
+  for (const [key, info] of Object.entries(editingProjects)) {
+    const isDefault = key === 'other';
+    html += `<div class="project-config-row">
+      <input class="pc-key" value="${escHtml(key)}" ${isDefault ? 'readonly style="opacity:0.5"' : ''} onchange="updateProjectKey('${escHtml(key)}', this.value)" placeholder="key" />
+      <input class="pc-name" value="${escHtml(info.name)}" onchange="editingProjects['${escHtml(key)}'].name=this.value" placeholder="项目名称" />
+      <input class="pc-color" type="color" value="${info.color}" onchange="editingProjects['${escHtml(key)}'].color=this.value" />
+      ${isDefault ? '' : `<button class="btn-icon delete" onclick="deleteProjectConfig('${escHtml(key)}')" title="删除">✕</button>`}
+    </div>`;
+  }
+  list.innerHTML = html || '<div style="color:#94a3b8;font-size:13px;padding:8px;">暂无项目，点击下方添加</div>';
+}
+
+function addProjectConfig() {
+  const key = 'new_' + Date.now();
+  editingProjects[key] = { name: '新项目', color: '#6366f1' };
+  renderProjectsConfig();
+}
+
+function deleteProjectConfig(key) {
+  delete editingProjects[key];
+  renderProjectsConfig();
+}
+
+function updateProjectKey(oldKey, newKey) {
+  if (oldKey === newKey) return;
+  const info = editingProjects[oldKey];
+  delete editingProjects[oldKey];
+  editingProjects[newKey] = info;
+  renderProjectsConfig();
+}
+
+// === 搜索 ===
+let searchVisible = false;
+
+function toggleSearch() {
+  searchVisible = !searchVisible;
+  const section = document.getElementById('searchSection');
+  section.classList.toggle('show', searchVisible);
+  if (searchVisible) {
+    document.getElementById('searchInput').focus();
+  } else {
+    document.getElementById('searchInput').value = '';
+    document.getElementById('searchResultInfo').textContent = '';
+    document.getElementById('searchResultsList').innerHTML = '';
+  }
+}
+
+function closeSearch() {
+  searchVisible = false;
+  document.getElementById('searchSection').classList.remove('show');
+  document.getElementById('searchInput').value = '';
+  document.getElementById('searchResultInfo').textContent = '';
+  document.getElementById('searchResultsList').innerHTML = '';
+}
+
+let searchTimer = null;
+function doSearch() {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(performSearch, 200);
+}
+
+async function performSearch() {
+  const q = document.getElementById('searchInput').value.trim();
+  const info = document.getElementById('searchResultInfo');
+  const list = document.getElementById('searchResultsList');
+  if (!q) {
+    info.textContent = '';
+    list.innerHTML = '';
+    return;
+  }
+  try {
+    const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
+    const data = await res.json();
+    if (data.success) {
+      const results = data.data;
+      const pending = results.filter(t => !t.done).length;
+      const done = results.filter(t => t.done).length;
+      info.textContent = `找到 ${results.length} 条结果（${pending} 条进行中，${done} 条已完成）`;
+      if (results.length === 0) {
+        list.innerHTML = '<div style="color:#94a3b8;font-size:13px;padding:12px 0;">未找到匹配的待办</div>';
+      } else {
+        list.innerHTML = results.map(t => renderTaskCard(t)).join('');
+      }
+    }
+  } catch (e) {
+    info.textContent = '搜索出错';
+  }
 }
 
 function renderProjectRules() {
@@ -1213,6 +1797,15 @@ function renderQuadrantRules() {
 }
 
 async function saveRules() {
+  // 保存项目配置
+  if (editingProjects) {
+    await fetch('/api/projects', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(editingProjects)
+    });
+  }
+
   // 收集象限规则
   const urgentStr = document.getElementById('ruleUrgent').value;
   const importantStr = document.getElementById('ruleImportant').value;
@@ -1230,20 +1823,46 @@ async function saveRules() {
   const data = await res.json();
   if (data.success) {
     rules = data.data;
+    // 重新加载配置（项目可能已变更）
+    await loadConfig();
+    setupSelects();
+    await loadTasks();
+    render();
     closeRules();
-    showToast('规则已保存，即时生效');
+    showToast('配置已保存，即时生效');
   }
 }
 
 async function resetRules() {
-  if (!confirm('确定要恢复默认规则吗？')) return;
+  if (!confirm('确定要恢复默认规则和项目配置吗？')) return;
   const res = await fetch('/api/rules/reset', { method: 'POST' });
   const data = await res.json();
   if (data.success) {
     rules = data.data;
+    // 重置项目配置到默认
+    const pRes = await fetch('/api/projects', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        kangyang: { name: '康养ERP切换', color: '#ef4444' },
+        fico: { name: 'FICO方案审核', color: '#f97316' },
+        caiwu: { name: '财务共享/档案', color: '#eab308' },
+        lingdao: { name: '领导临时安排', color: '#3b82f6' },
+        lunwen: { name: '审计硕士论文', color: '#8b5cf6' },
+        xuangu: { name: 'A股选股器', color: '#14b8a6' },
+        other: { name: '其他', color: '#94a3b8' },
+      })
+    });
+    const pData = await pRes.json();
+    if (pData.success) {
+      editingProjects = pData.data;
+    }
+    await loadConfig();
+    setupSelects();
+    renderProjectsConfig();
     renderProjectRules();
     renderQuadrantRules();
-    showToast('已恢复默认规则');
+    showToast('已恢复默认配置');
   }
 }
 
@@ -1259,8 +1878,17 @@ function showToast(msg) {
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     closeEdit();
+    closeRemark();
     closeImport();
+    closeExport();
     closeRules();
+    closeSearch();
+  }
+  // Ctrl+F 打开搜索
+  if (e.ctrlKey && e.key === 'f') {
+    e.preventDefault();
+    if (!searchVisible) toggleSearch();
+    else document.getElementById('searchInput').focus();
   }
   // Ctrl+Enter 提交
   if (e.ctrlKey && e.key === 'Enter' && document.activeElement === document.getElementById('taskInput')) {

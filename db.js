@@ -4,6 +4,7 @@ const fs = require('fs');
 
 const DB_PATH = path.join(__dirname, 'todos.db');
 const RULES_PATH = path.join(__dirname, 'rules.json');
+const PROJECTS_PATH = path.join(__dirname, 'projects.json');
 
 let db;
 
@@ -26,15 +27,21 @@ function initSchema() {
       project TEXT NOT NULL DEFAULT 'other',
       quadrant TEXT NOT NULL DEFAULT 'q4',
       due_date TEXT DEFAULT NULL,
+      remark TEXT DEFAULT '',
       done INTEGER NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL DEFAULT (datetime('now','localtime')),
       updated_at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
     )
   `);
+  // 兼容旧数据库：如果 remark 列不存在则添加
+  const cols = db.prepare("PRAGMA table_info(tasks)").all().map(c => c.name);
+  if (!cols.includes('remark')) {
+    db.exec("ALTER TABLE tasks ADD COLUMN remark TEXT DEFAULT ''");
+  }
 }
 
-// 项目颜色配置
-const PROJECTS = {
+// 项目颜色配置（默认值，可被 projects.json 覆盖）
+const DEFAULT_PROJECTS = {
   kangyang:  { name: '康养ERP切换',    color: '#ef4444' },
   fico:      { name: 'FICO方案审核',   color: '#f97316' },
   caiwu:     { name: '财务共享/档案',  color: '#eab308' },
@@ -43,6 +50,59 @@ const PROJECTS = {
   xuangu:    { name: 'A股选股器',      color: '#14b8a6' },
   other:     { name: '其他',           color: '#94a3b8' },
 };
+
+// 运行时项目配置缓存
+let _projects = null;
+
+function getProjects() {
+  if (_projects) return _projects;
+  try {
+    if (fs.existsSync(PROJECTS_PATH)) {
+      _projects = JSON.parse(fs.readFileSync(PROJECTS_PATH, 'utf-8'));
+    } else {
+      _projects = { ...DEFAULT_PROJECTS };
+    }
+  } catch (e) {
+    _projects = { ...DEFAULT_PROJECTS };
+  }
+  return _projects;
+}
+
+function saveProjects(projects) {
+  _projects = projects;
+  fs.writeFileSync(PROJECTS_PATH, JSON.stringify(projects, null, 2), 'utf-8');
+}
+
+function addProject(key, name, color) {
+  const projects = getProjects();
+  projects[key] = { name, color };
+  saveProjects(projects);
+  return projects;
+}
+
+function updateProject(oldKey, newKey, name, color) {
+  const projects = getProjects();
+  if (oldKey !== newKey) {
+    delete projects[oldKey];
+  }
+  projects[newKey] = { name, color };
+  saveProjects(projects);
+  return projects;
+}
+
+function deleteProject(key) {
+  const projects = getProjects();
+  delete projects[key];
+  saveProjects(projects);
+  return projects;
+}
+
+// 兼容：导出 getter
+const PROJECTS = new Proxy({}, {
+  get(_, prop) { return getProjects()[prop]; },
+  ownKeys() { return Object.keys(getProjects()); },
+  getOwnPropertyDescriptor(_, prop) { return { configurable: true, enumerable: true, value: getProjects()[prop] }; }
+});
 
 const QUADRANTS = {
   q1: { name: '重要·紧急',     color: '#ef4444', emoji: '🔴' },
@@ -113,9 +173,10 @@ function updateTask(id, fields) {
   const project = fields.project !== undefined ? fields.project : task.project;
   const quadrant = fields.quadrant !== undefined ? fields.quadrant : task.quadrant;
   const dueDate = fields.due_date !== undefined ? fields.due_date : task.due_date;
+  const remark = fields.remark !== undefined ? fields.remark : task.remark;
   db.prepare(
-    "UPDATE tasks SET content=?, project=?, quadrant=?, due_date=?, updated_at=datetime('now','localtime') WHERE id=?"
-  ).run(content, project, quadrant, dueDate, id);
+    "UPDATE tasks SET content=?, project=?, quadrant=?, due_date=?, remark=?, updated_at=datetime('now','localtime') WHERE id=?"
+  ).run(content, project, quadrant, dueDate, remark, id);
   return db.prepare('SELECT * FROM tasks WHERE id = ?').get(id);
 }
 
@@ -286,6 +347,11 @@ module.exports = {
   getRules,
   saveRules,
   reloadRules,
+  getProjects,
+  saveProjects,
+  addProject,
+  updateProject,
+  deleteProject,
   PROJECTS,
   QUADRANTS,
 };

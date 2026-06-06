@@ -1,0 +1,30 @@
+{
+  "kangyang": {
+    "name": "康养ERP切换",
+    "color": "#ef4444"
+  },
+  "fico": {
+    "name": "FICO核算",
+    "color": "#f97316"
+  },
+  "caiwu": {
+    "name": "财务共享/档案",
+    "color": "#eab308"
+  },
+  "lingdao": {
+    "name": "领导临时安排",
+    "color": "#3b82f6"
+  },
+  "lunwen": {
+    "name": "审计硕士论文",
+    "color": "#8b5cf6"
+  },
+  "xuangu": {
+    "name": "A股选股器",
+    "color": "#14b8a6"
+  },
+  "other": {
+    "name": "其他",
+    "color": "#94a3b8"
+  }
+}

@@ -2,3 +2,5 @@ node_modules/
 todos.db
 todos.db-shm
 todos.db-wal
+.codebuddy/
+*.tar.gz
