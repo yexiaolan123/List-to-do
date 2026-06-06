@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📋 待办四象限</title>
+<style>
+:root {
+  --primary: #6366f1;
+  --bg: #f1f5f9;
+  --card-bg: #ffffff;
+  --text: #1e293b;
+  --text-secondary: #64748b;
+  --border: #e2e8f0;
+  --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
+  --shadow-lg: 0 4px 12px rgba(0,0,0,.1);
+  --radius: 10px;
+  --radius-sm: 6px;
+  --transition: 0.2s ease;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px 20px 40px;
+}
+
+/* === 顶栏 === */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 0;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.topbar h1 {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.topbar .badge {
+  background: var(--primary);
+  color: #fff;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-weight: 600;
+}
+.topbar-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* === 按钮 === */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  color: var(--text);
+  transition: all var(--transition);
+  white-space: nowrap;
+}
+.btn:hover { background: #f8fafc; border-color: #cbd5e1; }
+.btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+.btn-primary:hover { background: #5558e6; }
+.btn-danger { color: #ef4444; }
+.btn-danger:hover { background: #fef2f2; border-color: #fecaca; }
+
+/* === 输入区 === */
+.input-area {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+.input-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+.input-row textarea {
+  flex: 1 1 300px;
+  min-height: 60px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 14px;
+  font-family: inherit;
+  resize: vertical;
+  outline: none;
+  transition: border-color var(--transition);
+}
+.input-row textarea:focus { border-color: var(--primary); }
+.input-row select,
+.input-row input[type="date"] {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+  background: #fff;
+  cursor: pointer;
+}
+.input-row select:focus,
+.input-row input[type="date"]:focus { border-color: var(--primary); }
+
+/* === 逾期横幅 === */
+.overdue-banner {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #dc2626;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  display: none;
+}
+.overdue-banner.show { display: block; }
+
+/* === 进度条 === */
+.progress-section {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+.progress-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.progress-bar {
+  flex: 1;
+  height: 8px;
+  background: #e2e8f0;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--primary);
+  border-radius: 4px;
+  transition: width 0.4s ease;
+}
+.progress-text {
+  font-size: 13px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  font-weight: 500;
+}
+.progress-quadrants {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.progress-q-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.progress-q-bar {
+  width: 60px;
+  height: 5px;
+  background: #e2e8f0;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.progress-q-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.4s ease;
+}
+
+/* === Tab 切换 === */
+.tabs {
+  display: flex;
+  gap: 2px;
+  margin-bottom: 16px;
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  padding: 4px;
+  box-shadow: var(--shadow);
+}
+.tab-btn {
+  flex: 1;
+  padding: 9px 16px;
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  color: var(--text-secondary);
+  transition: all var(--transition);
+}
+.tab-btn.active {
+  background: var(--primary);
+  color: #fff;
+}
+
+/* === 四象限视图 === */
+.quadrant-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto auto;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+@media (max-width: 640px) {
+  .quadrant-grid { grid-template-columns: 1fr; }
+}
+
+.quadrant-card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  padding: 14px;
+  box-shadow: var(--shadow);
+  border-top: 3px solid;
+  min-height: 140px;
+}
+.quadrant-card .q-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.quadrant-card .q-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+.quadrant-card .q-count {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.quadrant-card .q-tasks {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.quadrant-card .q-empty {
+  font-size: 13px;
+  color: #94a3b8;
+  text-align: center;
+  padding: 20px 0;
+}
+/* 待归类提示 */
+.quadrant-card .q-pending-hint {
+  font-size: 11px;
+  color: #f97316;
+  margin-top: 4px;
+  font-style: italic;
+}
+
+/* === 项目视图 === */
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.project-card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  padding: 14px;
+  box-shadow: var(--shadow);
+  border-left: 3px solid;
+}
+.project-card .p-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.project-card .p-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+.project-card .p-count {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.project-card .p-tasks {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* === 任务卡片 === */
+.task-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  background: #f8fafc;
+  transition: background var(--transition);
+  flex-wrap: wrap;
+}
+.task-item:hover { background: #f1f5f9; }
+.task-item.done .task-content { text-decoration: line-through; color: #94a3b8; }
+.task-item.done { opacity: 0.7; }
+
+.task-checkbox {
+  width: 18px;
+  height: 18px;
+  border: 2px solid #cbd5e1;
+  border-radius: 4px;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition);
+}
+.task-checkbox:hover { border-color: var(--primary); }
+.task-item.done .task-checkbox {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+.task-item.done .task-checkbox::after {
+  content: '✓';
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.task-content {
+  flex: 1;
+  min-width: 120px;
+  font-size: 13px;
+  cursor: pointer;
+  word-break: break-word;
+}
+.task-content:hover { color: var(--primary); }
+
+/* === 标签 === */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: #fff;
+  flex-shrink: 0;
+}
+.tag-date {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 7px;
+  border-radius: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.tag-date.green  { background: #dcfce7; color: #16a34a; }
+.tag-date.yellow { background: #fef9c3; color: #ca8a04; }
+.tag-date.red    { background: #fef2f2; color: #dc2626; }
+
+/* === 操作按钮 === */
+.task-actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.btn-icon {
+  width: 26px;
+  height: 26px;
+  border: none;
+  background: transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition);
+  color: var(--text-secondary);
+}
+.btn-icon:hover { background: #e2e8f0; color: var(--text); }
+.btn-icon.delete:hover { background: #fef2f2; color: #dc2626; }
+
+/* === 已完成区 === */
+.completed-section {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.completed-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  cursor: pointer;
+  user-select: none;
+  font-size: 14px;
+  font-weight: 500;
+}
+.completed-header:hover { background: #f8fafc; }
+.completed-header .arrow {
+  transition: transform var(--transition);
+  font-size: 12px;
+}
+.completed-section.collapsed .arrow { transform: rotate(-90deg); }
+.completed-section.collapsed .completed-list { display: none; }
+.completed-list {
+  padding: 0 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* === 弹窗 === */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  animation: fadeIn 0.2s ease;
+}
+.modal-overlay.hidden { display: none; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.modal {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  padding: 24px;
+  width: 90%;
+  max-width: 480px;
+  box-shadow: var(--shadow-lg);
+  animation: slideUp 0.25s ease;
+}
+@keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.modal h3 { margin-bottom: 16px; font-size: 17px; }
+.modal .field { margin-bottom: 14px; }
+.modal label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 4px; color: var(--text-secondary); }
+.modal input,
+.modal select {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+}
+.modal input:focus,
+.modal select:focus { border-color: var(--primary); }
+.modal .modal-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1e293b;
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 13px;
+  z-index: 200;
+  animation: slideUp 0.3s ease;
+  pointer-events: none;
+}
+.toast.hidden { display: none; }
+
+/* === OCR 区域 === */
+.ocr-zone {
+  border: 2px dashed var(--border);
+  border-radius: var(--radius-sm);
+  padding: 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: all var(--transition);
+  min-height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+.ocr-zone:hover, .ocr-zone.drag-over { border-color: var(--primary); background: #f8f8ff; }
+.ocr-placeholder { font-size: 13px; color: var(--text-secondary); }
+.ocr-loading { font-size: 13px; color: var(--primary); padding: 16px; }
+.ocr-hint { font-style: italic; }
+
+/* === 规则配置 === */
+.rules-tab-btn.active { background: var(--primary); color: #fff; }
+.rule-row {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 8px;
+  padding: 8px; background: #f8fafc; border-radius: 6px;
+}
+.rule-row select { flex: 1; }
+.rule-row input { flex: 2; }
+.rule-row .btn-icon.delete-rule { color: #ef4444; }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- 顶栏 -->
+  <div class="topbar">
+    <h1>📋 待办四象限 <span class="badge" id="pendingBadge">0</span></h1>
+    <div class="topbar-actions">
+      <button class="btn btn-primary" onclick="showImport()">📥 导入</button>
+      <button class="btn" onclick="doReclassify()">🔄 重新归类</button>
+      <button class="btn" onclick="showRules()">⚙️ 规则配置</button>
+    </div>
+  </div>
+
+  <!-- 输入区 -->
+  <div class="input-area">
+    <div class="input-row">
+      <textarea id="taskInput" placeholder="输入待办内容，每行一条...&#10;支持多行批量添加，项目和象限自动识别" rows="2"></textarea>
+      <select id="projectSelect"></select>
+      <select id="quadrantSelect"></select>
+      <input type="date" id="dateInput" />
+      <button class="btn btn-primary" onclick="addTasks()">➕ 添加</button>
+    </div>
+    <div class="input-hint" id="inputHint" style="margin-top:8px;font-size:12px;color:var(--text-secondary);"></div>
+  </div>
+
+  <!-- 逾期横幅 -->
+  <div class="overdue-banner" id="overdueBanner"></div>
+
+  <!-- 进度条 -->
+  <div class="progress-section">
+    <div class="progress-main">
+      <div class="progress-bar"><div class="progress-fill" id="mainProgressBar"></div></div>
+      <span class="progress-text" id="progressText">0/0 (0%)</span>
+    </div>
+    <div class="progress-quadrants" id="quadrantProgress"></div>
+  </div>
+
+  <!-- Tab 切换 -->
+  <div class="tabs">
+    <button class="tab-btn active" data-view="quadrant" onclick="switchView('quadrant')">🔲 四象限</button>
+    <button class="tab-btn" data-view="project" onclick="switchView('project')">📁 按项目</button>
+  </div>
+
+  <!-- 四象限视图 -->
+  <div class="quadrant-grid" id="quadrantView"></div>
+
+  <!-- 项目视图 -->
+  <div class="project-grid" id="projectView" style="display:none;"></div>
+
+  <!-- 已完成区 -->
+  <div class="completed-section collapsed" id="completedSection">
+    <div class="completed-header" onclick="toggleCompleted()">
+      <span>✅ 已完成 (<span id="doneCount">0</span>)</span>
+      <span class="arrow">▼</span>
+    </div>
+    <div class="completed-list" id="completedList"></div>
+  </div>
+</div>
+
+<!-- 编辑弹窗 -->
+<div class="modal-overlay hidden" id="editModal">
+  <div class="modal">
+    <h3>✏️ 编辑任务</h3>
+    <div class="field">
+      <label>任务内容</label>
+      <input type="text" id="editContent" />
+    </div>
+    <div class="field">
+      <label>所属项目</label>
+      <select id="editProject"></select>
+    </div>
+    <div class="field">
+      <label>四象限</label>
+      <select id="editQuadrant"></select>
+    </div>
+    <div class="field">
+      <label>截止日期</label>
+      <input type="date" id="editDate" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeEdit()">取消</button>
+      <button class="btn btn-primary" onclick="saveEdit()">💾 保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 导入弹窗 -->
+<div class="modal-overlay hidden" id="importModal">
+  <div class="modal" style="max-width:580px;">
+    <h3>📥 批量导入</h3>
+    <div class="field">
+      <label>每行一条待办，格式：内容 | 项目 | 象限 | 日期（项目和象限留空则自动识别）</label>
+      <textarea id="importText" rows="6" style="width:100%;font-family:inherit;font-size:13px;padding:10px;border:1px solid var(--border);border-radius:var(--radius-sm);resize:vertical;outline:none;" placeholder="完成需求文档评审 | kangyang | q1 | 2026-06-08&#10;制定Q3季度OKR | kangyang | q2 | 2026-06-15"></textarea>
+    </div>
+    <div class="field">
+      <label>📸 截图识别（粘贴截图或点击上传，自动 OCR 提取文字）</label>
+      <div class="ocr-zone" id="ocrZone">
+        <div class="ocr-placeholder" id="ocrPlaceholder">点击或拖拽截图到此处<br><span style="font-size:11px;color:#94a3b8;">也可 Ctrl+V 粘贴剪贴板截图</span></div>
+        <img id="ocrPreview" style="display:none;max-width:100%;max-height:200px;border-radius:6px;" />
+        <div class="ocr-loading hidden" id="ocrLoading">🔍 识别中...</div>
+      </div>
+      <input type="file" id="ocrFileInput" accept="image/*" style="display:none;" onchange="handleOcrFile(event)" />
+      <div class="ocr-actions" style="margin-top:8px;display:flex;gap:8px;">
+        <button class="btn" onclick="document.getElementById('ocrFileInput').click()">📁 选择图片</button>
+        <button class="btn btn-primary hidden" id="ocrAppendBtn" onclick="appendOcrResult()">📋 填入识别结果</button>
+        <span class="ocr-hint" id="ocrHint" style="font-size:12px;color:var(--text-secondary);"></span>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeImport()">取消</button>
+      <button class="btn btn-primary" onclick="doImport()">📥 导入</button>
+    </div>
+  </div>
+</div>
+
+<!-- 规则配置弹窗 -->
+<div class="modal-overlay hidden" id="rulesModal">
+  <div class="modal" style="max-width:650px;max-height:80vh;overflow-y:auto;">
+    <h3>⚙️ 关键词规则配置</h3>
+    <p style="font-size:13px;color:var(--text-secondary);margin-bottom:16px;">配置项目和象限的关键词匹配规则，修改后即时生效</p>
+    <div class="rules-tabs" style="display:flex;gap:2px;margin-bottom:16px;background:#f1f5f9;border-radius:6px;padding:3px;">
+      <button class="rules-tab-btn active" onclick="switchRulesTab('project')" style="flex:1;padding:8px;border:none;background:transparent;border-radius:4px;font-size:13px;cursor:pointer;">📁 项目规则</button>
+      <button class="rules-tab-btn" onclick="switchRulesTab('quadrant')" style="flex:1;padding:8px;border:none;background:transparent;border-radius:4px;font-size:13px;cursor:pointer;">🎯 象限规则</button>
+    </div>
+    <div id="rulesProjectTab">
+      <div id="projectRulesList"></div>
+      <button class="btn" onclick="addProjectRule()" style="margin-top:8px;">➕ 添加项目规则</button>
+    </div>
+    <div id="rulesQuadrantTab" style="display:none;">
+      <div class="field"><label>🔴 紧急关键词（逗号分隔）</label><input type="text" id="ruleUrgent" placeholder="紧急,截止,马上,今天,明天..." /></div>
+      <div class="field"><label>🟡 重要关键词（逗号分隔）</label><input type="text" id="ruleImportant" placeholder="重要,关键,核心,需求,评审..." /></div>
+      <p style="font-size:12px;color:var(--text-secondary);margin-bottom:8px;">识别逻辑：紧急+重要→q1，仅重要→q2，仅紧急→q3，都不匹配→q4</p>
+    </div>
+    <div class="modal-actions" style="position:sticky;bottom:0;background:var(--card-bg);padding-top:12px;border-top:1px solid var(--border);">
+      <button class="btn btn-danger" onclick="resetRules()">🔄 恢复默认</button>
+      <button class="btn" onclick="closeRules()">取消</button>
+      <button class="btn btn-primary" onclick="saveRules()">💾 保存规则</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast hidden" id="toast"></div>
+
+<script>
+// === 全局状态 ===
+let tasks = [];
+let config = { projects: {}, quadrants: {} };
+let rules = { projectRules: [], quadrantRules: { urgent: [], important: [] } };
+let currentView = 'quadrant';
+let editTaskId = null;
+let ocrResultText = '';
+let rulesTab = 'project';
+
+// === 初始化 ===
+async function init() {
+  await Promise.all([loadConfig(), loadRules(), loadTasks()]);
+  setupSelects();
+  setupOcrZone();
+  render();
+}
+
+// === 数据加载 ===
+async function loadConfig() {
+  const res = await fetch('/api/config');
+  const data = await res.json();
+  if (data.success) config = data.data;
+}
+
+async function loadTasks() {
+  const res = await fetch('/api/tasks');
+  const data = await res.json();
+  if (data.success) tasks = data.data;
+}
+
+async function loadRules() {
+  const res = await fetch('/api/rules');
+  const data = await res.json();
+  if (data.success) rules = data.data;
+}
+
+// === 渲染 ===
+function render() {
+  updateBadge();
+  updateOverdueBanner();
+  updateProgress();
+  renderQuadrantView();
+  renderProjectView();
+  renderCompleted();
+  // 根据当前视图切换
+  switchView(currentView, true);
+}
+
+function updateBadge() {
+  const pending = tasks.filter(t => !t.done).length;
+  document.getElementById('pendingBadge').textContent = pending;
+}
+
+function updateOverdueBanner() {
+  const today = new Date().toISOString().slice(0, 10);
+  const overdue = tasks.filter(t => !t.done && t.due_date && t.due_date < today);
+  const banner = document.getElementById('overdueBanner');
+  if (overdue.length > 0) {
+    banner.textContent = `⚠️ 有 ${overdue.length} 条待办已逾期！`;
+    banner.classList.add('show');
+  } else {
+    banner.classList.remove('show');
+  }
+}
+
+function updateProgress() {
+  const total = tasks.length;
+  const done = tasks.filter(t => t.done).length;
+  const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+  document.getElementById('mainProgressBar').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `${done}/${total} (${pct}%)`;
+
+  // 各象限进度
+  const qKeys = Object.keys(config.quadrants);
+  let html = '';
+  for (const qk of qKeys) {
+    const qTasks = tasks.filter(t => t.quadrant === qk);
+    const qDone = qTasks.filter(t => t.done).length;
+    const qPct = qTasks.length > 0 ? Math.round((qDone / qTasks.length) * 100) : 0;
+    const qInfo = config.quadrants[qk];
+    html += `<div class="progress-q-item">
+      <span>${qInfo.emoji}</span>
+      <div class="progress-q-bar"><div class="progress-q-fill" style="width:${qPct}%;background:${qInfo.color}"></div></div>
+      <span>${qDone}/${qTasks.length}</span>
+    </div>`;
+  }
+  document.getElementById('quadrantProgress').innerHTML = html;
+}
+
+// === 四象限视图 ===
+function renderQuadrantView() {
+  const grid = document.getElementById('quadrantView');
+  const qKeys = Object.keys(config.quadrants);
+  let html = '';
+  for (const qk of qKeys) {
+    const qInfo = config.quadrants[qk];
+    const qTasks = tasks.filter(t => t.quadrant === qk && !t.done);
+    const qDone = tasks.filter(t => t.quadrant === qk && t.done).length;
+    html += `<div class="quadrant-card" style="border-top-color:${qInfo.color}">
+      <div class="q-header">
+        <span class="q-title">${qInfo.emoji} ${qInfo.name}</span>
+        <span class="q-count">${qTasks.length}条待办 · ${qDone}已完成</span>
+      </div>
+      <div class="q-tasks">
+        ${qTasks.length === 0 ? '<div class="q-empty">暂无待办 ✨</div>' : qTasks.map(t => renderTaskCard(t)).join('')}
+      </div>
+    </div>`;
+  }
+  grid.innerHTML = html;
+}
+
+// === 项目视图 ===
+function renderProjectView() {
+  const grid = document.getElementById('projectView');
+  const pKeys = Object.keys(config.projects);
+  let html = '';
+  for (const pk of pKeys) {
+    const pInfo = config.projects[pk];
+    const pTasks = tasks.filter(t => t.project === pk && !t.done);
+    if (pTasks.length === 0) continue;
+    html += `<div class="project-card" style="border-left-color:${pInfo.color}">
+      <div class="p-header">
+        <span class="p-title">${pInfo.name}</span>
+        <span class="p-count">${pTasks.length}条</span>
+      </div>
+      <div class="p-tasks">
+        ${pTasks.map(t => renderTaskCard(t)).join('')}
+      </div>
+    </div>`;
+  }
+  // 如果没有项目有未完成任务
+  if (!html) {
+    html = '<div style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:40px;">所有项目暂无待办 ✨</div>';
+  }
+  grid.innerHTML = html;
+}
+
+// === 已完成区 ===
+function renderCompleted() {
+  const doneTasks = tasks.filter(t => t.done);
+  document.getElementById('doneCount').textContent = doneTasks.length;
+  const list = document.getElementById('completedList');
+  if (doneTasks.length === 0) {
+    list.innerHTML = '<div style="color:#94a3b8;font-size:13px;padding:12px 0;">暂无已完成任务</div>';
+    return;
+  }
+  list.innerHTML = doneTasks.map(t => renderTaskCard(t)).join('');
+}
+
+function toggleCompleted() {
+  document.getElementById('completedSection').classList.toggle('collapsed');
+}
+
+// === 单条任务卡片 HTML ===
+function renderTaskCard(t) {
+  const pInfo = config.projects[t.project] || { name: t.project, color: '#94a3b8' };
+  const qInfo = config.quadrants[t.quadrant] || { name: t.quadrant, color: '#94a3b8', emoji: '' };
+
+  // 日期标签
+  let dateTag = '';
+  if (t.due_date) {
+    const today = new Date().toISOString().slice(0, 10);
+    const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+    let cls = 'green';
+    if (t.due_date < today) cls = 'red';
+    else if (t.due_date === today || t.due_date === tomorrow) cls = 'yellow';
+    dateTag = `<span class="tag-date ${cls}">📅 ${t.due_date}</span>`;
+  }
+
+  const doneClass = t.done ? ' done' : '';
+  return `<div class="task-item${doneClass}" data-id="${t.id}">
+    <div class="task-checkbox" onclick="toggleDone(${t.id})"></div>
+    <span class="task-content" onclick="openEdit(${t.id})" title="点击编辑">${escHtml(t.content)}</span>
+    <span class="tag" style="background:${pInfo.color}">${pInfo.name}</span>
+    ${t.done ? '' : `<span class="tag" style="background:${qInfo.color}">${qInfo.emoji} ${qInfo.name}</span>`}
+    ${dateTag}
+    <div class="task-actions">
+      <button class="btn-icon" onclick="openEdit(${t.id})" title="编辑">✎</button>
+      <button class="btn-icon delete" onclick="deleteTask(${t.id})" title="删除">✕</button>
+    </div>
+  </div>`;
+}
+
+function escHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// === 视图切换 ===
+function switchView(view, silent) {
+  currentView = view;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+  document.getElementById('quadrantView').style.display = view === 'quadrant' ? '' : 'none';
+  document.getElementById('projectView').style.display = view === 'project' ? '' : 'none';
+}
+
+// === 操作 ===
+async function addTasks() {
+  const input = document.getElementById('taskInput').value.trim();
+  if (!input) return;
+
+  const project = document.getElementById('projectSelect').value;
+  const quadrant = document.getElementById('quadrantSelect').value;
+  const dueDate = document.getElementById('dateInput').value;
+
+  const lines = input.split('\n').filter(l => l.trim());
+  const items = lines.map(line => ({
+    content: line.trim(),
+    project: project || null,     // null = 后端自动识别
+    quadrant: quadrant || null,   // null = 后端自动识别
+    due_date: dueDate || null
+  }));
+
+  const res = await fetch('/api/tasks/batch', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ items })
+  });
+  const data = await res.json();
+  if (data.success) {
+    document.getElementById('taskInput').value = '';
+    document.getElementById('inputHint').textContent = '';
+    showToast(`已添加 ${data.data.imported} 条待办`);
+    await loadTasks();
+    render();
+  }
+}
+
+async function toggleDone(id) {
+  await fetch(`/api/tasks/${id}/toggle`, { method: 'PATCH' });
+  await loadTasks();
+  render();
+}
+
+async function deleteTask(id) {
+  if (!confirm('确定要删除这条任务吗？')) return;
+  await fetch(`/api/tasks/${id}`, { method: 'DELETE' });
+  await loadTasks();
+  render();
+  showToast('已删除');
+}
+
+async function doReclassify() {
+  await fetch('/api/tasks/reclassify', { method: 'POST' });
+  await loadTasks();
+  render();
+  showToast('已重新归类');
+}
+
+// === 编辑弹窗 ===
+function openEdit(id) {
+  editTaskId = id;
+  const t = tasks.find(t => t.id === id);
+  if (!t) return;
+  document.getElementById('editContent').value = t.content;
+  document.getElementById('editProject').value = t.project;
+  document.getElementById('editQuadrant').value = t.quadrant;
+  document.getElementById('editDate').value = t.due_date || '';
+  document.getElementById('editModal').classList.remove('hidden');
+}
+
+function closeEdit() {
+  editTaskId = null;
+  document.getElementById('editModal').classList.add('hidden');
+}
+
+async function saveEdit() {
+  if (!editTaskId) return;
+  const body = {
+    content: document.getElementById('editContent').value.trim(),
+    project: document.getElementById('editProject').value,
+    quadrant: document.getElementById('editQuadrant').value,
+    due_date: document.getElementById('editDate').value || null,
+  };
+  await fetch(`/api/tasks/${editTaskId}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  closeEdit();
+  await loadTasks();
+  render();
+  showToast('已保存');
+}
+
+// === 导入弹窗 ===
+function showImport() {
+  document.getElementById('importModal').classList.remove('hidden');
+}
+function closeImport() {
+  document.getElementById('importModal').classList.add('hidden');
+}
+async function doImport() {
+  const text = document.getElementById('importText').value.trim();
+  if (!text) return;
+
+  const lines = text.split('\n').filter(l => l.trim());
+  const items = lines.map(line => {
+    const parts = line.split('|').map(s => s.trim());
+    return {
+      content: parts[0] || '',
+      project: parts[1] || null,    // null = 自动识别
+      quadrant: parts[2] || null,   // null = 自动识别
+      due_date: parts[3] || null,
+    };
+  }).filter(item => item.content);
+
+  const res = await fetch('/api/tasks/batch', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ items })
+  });
+  const data = await res.json();
+  if (data.success) {
+    closeImport();
+    document.getElementById('importText').value = '';
+    await loadTasks();
+    render();
+    showToast(`已导入 ${data.data.imported} 条待办`);
+  }
+}
+
+// === 初始化下拉框 ===
+function setupSelects() {
+  let pHtml = '';
+  for (const [k, v] of Object.entries(config.projects)) {
+    pHtml += `<option value="${k}">${v.name}</option>`;
+  }
+  document.getElementById('projectSelect').innerHTML = pHtml;
+  document.getElementById('editProject').innerHTML = pHtml;
+
+  let qHtml = '';
+  for (const [k, v] of Object.entries(config.quadrants)) {
+    qHtml += `<option value="${k}">${v.emoji} ${v.name}</option>`;
+  }
+  document.getElementById('quadrantSelect').innerHTML = qHtml;
+  document.getElementById('editQuadrant').innerHTML = qHtml;
+
+  // 输入框实时预览识别到的项目和象限，并自动填入下拉框
+  document.getElementById('taskInput').addEventListener('input', autoDetect);
+}
+
+// 实时关键词识别，自动填入项目和象限下拉框
+function autoDetect() {
+  const text = document.getElementById('taskInput').value.trim();
+  const hint = document.getElementById('inputHint');
+  if (!text) { hint.textContent = ''; return; }
+  const firstLine = text.split('\n')[0].trim();
+  if (!firstLine) { hint.textContent = ''; return; }
+
+  const result = matchAll(firstLine);
+  const pInfo = config.projects[result.project];
+  const qInfo = config.quadrants[result.quadrant];
+
+  // 自动填入下拉框
+  document.getElementById('projectSelect').value = result.project;
+  document.getElementById('quadrantSelect').value = result.quadrant;
+
+  hint.innerHTML = `🔍 识别：<span style="color:${pInfo.color};font-weight:600">${pInfo.name}</span> · <span style="color:${qInfo.color};font-weight:600">${qInfo.emoji} ${qInfo.name}</span>（可手动修改）`;
+}
+
+// 前端关键词匹配（从加载的规则动态匹配）
+function matchProject(content) {
+  for (const rule of rules.projectRules) {
+    if (rule.keywords.some(kw => content.includes(kw))) {
+      return rule.project;
+    }
+  }
+  return 'other';
+}
+
+function matchQuadrant(content) {
+  const urgentPattern = new RegExp(rules.quadrantRules.urgent.join('|'));
+  const importantPattern = new RegExp(rules.quadrantRules.important.join('|'));
+  const hasUrgent = urgentPattern.test(content);
+  const hasImportant = importantPattern.test(content);
+  if (hasUrgent && hasImportant) return 'q1';
+  if (hasUrgent && !hasImportant) return 'q3';
+  if (!hasUrgent && hasImportant) return 'q2';
+  return 'q4';
+}
+
+function matchAll(content) {
+  return {
+    project: matchProject(content),
+    quadrant: matchQuadrant(content),
+  };
+}
+
+// === OCR 截图识别 ===
+function setupOcrZone() {
+  const zone = document.getElementById('ocrZone');
+  zone.addEventListener('click', () => document.getElementById('ocrFileInput').click());
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.classList.remove('drag-over');
+    const file = e.dataTransfer.files[0];
+    if (file && file.type.startsWith('image/')) processOcrImage(file);
+  });
+  // 支持 Ctrl+V 粘贴
+  document.addEventListener('paste', e => {
+    if (document.getElementById('importModal').classList.contains('hidden')) return;
+    const items = e.clipboardData.items;
+    for (const item of items) {
+      if (item.type.startsWith('image/')) {
+        const file = item.getAsFile();
+        processOcrImage(file);
+        break;
+      }
+    }
+  });
+}
+
+function handleOcrFile(event) {
+  const file = event.target.files[0];
+  if (file) processOcrImage(file);
+}
+
+async function processOcrImage(file) {
+  const preview = document.getElementById('ocrPreview');
+  const placeholder = document.getElementById('ocrPlaceholder');
+  const loading = document.getElementById('ocrLoading');
+  const hint = document.getElementById('ocrHint');
+  const appendBtn = document.getElementById('ocrAppendBtn');
+
+  // 显示预览
+  const reader = new FileReader();
+  reader.onload = e => {
+    preview.src = e.target.result;
+    preview.style.display = '';
+    placeholder.style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+
+  loading.classList.remove('hidden');
+  hint.textContent = '';
+  appendBtn.classList.add('hidden');
+
+  try {
+    // 动态加载 Tesseract.js
+    if (!window.Tesseract) {
+      await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+    }
+    const { data: { text } } = await Tesseract.recognize(file, 'chi_sim+eng', {
+      logger: m => {
+        if (m.status === 'recognizing text') {
+          hint.textContent = `识别中... ${Math.round(m.progress * 100)}%`;
+        }
+      }
+    });
+    ocrResultText = text;
+    hint.textContent = `识别完成，${text.length} 个字符`;
+    appendBtn.classList.remove('hidden');
+  } catch (err) {
+    hint.textContent = '识别失败：' + err.message;
+  }
+  loading.classList.add('hidden');
+}
+
+function appendOcrResult() {
+  const importText = document.getElementById('importText');
+  const current = importText.value.trim();
+  // 将 OCR 结果的每一行作为新的待办项
+  const lines = ocrResultText.split('\n').map(l => l.trim()).filter(l => l);
+  const formatted = lines.map(l => l + ' | | | ').join('\n');
+  importText.value = current ? current + '\n' + formatted : formatted;
+  showToast('已填入识别结果');
+}
+
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = resolve;
+    s.onerror = reject;
+    document.head.appendChild(s);
+  });
+}
+
+// === 规则配置 ===
+function showRules() {
+  document.getElementById('rulesModal').classList.remove('hidden');
+  switchRulesTab('project');
+  renderProjectRules();
+}
+
+function closeRules() {
+  document.getElementById('rulesModal').classList.add('hidden');
+}
+
+function switchRulesTab(tab) {
+  rulesTab = tab;
+  document.querySelectorAll('.rules-tab-btn').forEach(b => b.classList.toggle('active', b.textContent.includes(tab === 'project' ? '项目' : '象限')));
+  document.getElementById('rulesProjectTab').style.display = tab === 'project' ? '' : 'none';
+  document.getElementById('rulesQuadrantTab').style.display = tab === 'quadrant' ? '' : 'none';
+  if (tab === 'project') renderProjectRules();
+  if (tab === 'quadrant') renderQuadrantRules();
+}
+
+function renderProjectRules() {
+  const list = document.getElementById('projectRulesList');
+  let html = '';
+  rules.projectRules.forEach((rule, idx) => {
+    const pInfo = config.projects[rule.project] || { name: rule.project, color: '#94a3b8' };
+    html += `<div class="rule-row">
+      <select onchange="rules.projectRules[${idx}].project=this.value">
+        ${Object.entries(config.projects).map(([k,v]) => `<option value="${k}" ${k===rule.project?'selected':''}>${v.name}</option>`).join('')}
+      </select>
+      <input type="text" value="${escHtml(rule.keywords.join(', '))}" placeholder="关键词，逗号分隔" onchange="rules.projectRules[${idx}].keywords=this.value.split(',').map(s=>s.trim()).filter(s=>s)" />
+      <button class="btn-icon delete-rule" onclick="deleteProjectRule(${idx})">✕</button>
+    </div>`;
+  });
+  list.innerHTML = html || '<div style="color:#94a3b8;font-size:13px;padding:8px;">暂无规则，点击下方添加</div>';
+}
+
+function addProjectRule() {
+  rules.projectRules.push({ keywords: [], project: 'other' });
+  renderProjectRules();
+}
+
+function deleteProjectRule(idx) {
+  rules.projectRules.splice(idx, 1);
+  renderProjectRules();
+}
+
+function renderQuadrantRules() {
+  document.getElementById('ruleUrgent').value = rules.quadrantRules.urgent.join(', ');
+  document.getElementById('ruleImportant').value = rules.quadrantRules.important.join(', ');
+}
+
+async function saveRules() {
+  // 收集象限规则
+  const urgentStr = document.getElementById('ruleUrgent').value;
+  const importantStr = document.getElementById('ruleImportant').value;
+  rules.quadrantRules.urgent = urgentStr.split(',').map(s => s.trim()).filter(s => s);
+  rules.quadrantRules.important = importantStr.split(',').map(s => s.trim()).filter(s => s);
+
+  // 确保规则完整性
+  rules.projectRules = rules.projectRules.filter(r => r.keywords.length > 0);
+
+  const res = await fetch('/api/rules', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(rules)
+  });
+  const data = await res.json();
+  if (data.success) {
+    rules = data.data;
+    closeRules();
+    showToast('规则已保存，即时生效');
+  }
+}
+
+async function resetRules() {
+  if (!confirm('确定要恢复默认规则吗？')) return;
+  const res = await fetch('/api/rules/reset', { method: 'POST' });
+  const data = await res.json();
+  if (data.success) {
+    rules = data.data;
+    renderProjectRules();
+    renderQuadrantRules();
+    showToast('已恢复默认规则');
+  }
+}
+
+// === Toast ===
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.remove('hidden');
+  setTimeout(() => toast.classList.add('hidden'), 2000);
+}
+
+// === 键盘快捷键 ===
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    closeEdit();
+    closeImport();
+    closeRules();
+  }
+  // Ctrl+Enter 提交
+  if (e.ctrlKey && e.key === 'Enter' && document.activeElement === document.getElementById('taskInput')) {
+    addTasks();
+  }
+});
+
+// === 启动 ===
+init();
+</script>
+
+</body>
+</html>
